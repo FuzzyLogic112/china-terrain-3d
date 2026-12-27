@@ -516,6 +516,7 @@ async function main() {
       if (Math.hypot(dx, dy) <= th) feats.push({ t, name: lb.name, pri: lb.pri, type: lb.type }); }
     feats.sort((a, b) => b.pri - a.pri);
     prof.S = S; prof.marks = marks; prof.feats = feats; prof.hover = -1;
+    tip.hidden = true; pins.cur.ll = null; dirty = true;
     $('profile').hidden = false; app.classList.add('has-profile'); drawProfile();
   }
   function nice(range, target) { const raw = range / target, p = Math.pow(10, Math.floor(Math.log10(raw))), m = raw / p; return (m < 1.5 ? 1 : m < 3.5 ? 2 : m < 7.5 ? 5 : 10) * p; }
@@ -602,7 +603,9 @@ async function main() {
   function onClick(e) {
     const p = pickAt(e.clientX, e.clientY); if (!p) return; if (!prof.mode) { showReadout(p); return; }
     if (!prof.A) { prof.A = [p.lon, p.lat]; pins.A.ll = prof.A; setPick(true); dirty = true; }
-    else runProfile(prof.A, [p.lon, p.lat], false);
+    else if (hav(prof.A, [p.lon, p.lat]) < 0.001) {
+      hint.textContent = '终点与起点重合，请在其他位置选择终点 B';
+    } else runProfile(prof.A, [p.lon, p.lat], false);
   }
   function handleHover() {
     if (!hoverEvt) return; const e = hoverEvt; hoverEvt = null; if (down && e.buttons) return;
